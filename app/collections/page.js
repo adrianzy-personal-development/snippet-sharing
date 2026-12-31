@@ -1,0 +1,7 @@
+'use client';
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import Icon from '../../components/Icon';
+import { api } from '../../lib/client';
+import { useApp } from '../../components/Providers';
+export default function Collections(){const {toast}=useApp();const [items,setItems]=useState([]);const [saved,setSaved]=useState([]);useEffect(()=>{try{setSaved(JSON.parse(localStorage.getItem('sniphub-saved')||'[]'))}catch{}api('snippets?sort=top').then(d=>setItems(d.items||[])).catch(e=>toast(e.message,true));},[toast]);const list=items.filter(s=>saved.includes(s.id));function clear(){localStorage.removeItem('sniphub-saved');setSaved([])}return <div className="stack"><div><h1>Koleksi tersimpan</h1><p className="mute">Simpan snippet favorit di perangkat ini untuk dibuka lagi kapan saja.</p></div>{list.length?<><div className="row between"><span className="small mute">{list.length} snippet disimpan</span><button className="btn sm bad" onClick={clear}>Hapus semua</button></div>{list.map(s=><Link key={s.id} href={'/s?id='+s.id} className="card link stack"><h3>{s.title}</h3><p className="mute">{s.desc||'Tidak ada deskripsi'}</p><span className="chip">{s.lang}</span></Link>)}</>:<div className="card empty"><Icon name="bookmark" size={24}/><p>Belum ada koleksi. Buka snippet dan simpan ke koleksi dari tombol bookmark.</p><Link className="btn" href="/">Jelajahi snippet</Link></div>}</div>}
